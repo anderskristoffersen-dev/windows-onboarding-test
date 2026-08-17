@@ -5,14 +5,12 @@ import type { JtbdId } from "./jtbdData";
 import iconNetShield from "../assets/feature-netshield.svg";
 import iconSecureCore from "../assets/feature-secure-core.svg";
 import iconModerateNat from "../assets/feature-moderate-nat.svg";
-import iconServerBreadth from "../assets/feature-server-breadth.svg";
 import iconVpnAccelerator from "../assets/feature-vpn-accelerator.svg";
 import iconPortForwarding from "../assets/feature-port-forwarding.svg";
 import iconP2pServers from "../assets/feature-p2p-servers.svg";
-import iconNetworkWarning from "../assets/feature-network-warning.svg";
+import iconServers from "../assets/servers.svg";
+import iconWorldwideCoverage from "../assets/worldwide-coverage.svg";
 import iconStreaming from "../../../imports/profile-icons/profile-icon-streaming.svg";
-import iconAnticensorship from "../../../imports/profile-icons/profile-icon-anticensorship.svg";
-import iconSecurity from "../../../imports/profile-icons/profile-icon-security.svg";
 import iconBusiness from "../../../imports/profile-icons/profile-icon-business.svg";
 
 // The tuning-result keys are identical to the existing onboarding `JtbdId`
@@ -22,12 +20,10 @@ export type JTBDKey = JtbdId;
 export interface EnabledFeature {
   /** Plain-language outcome (left side, bold) */
   outcome: string;
-  /** Settings name shown on the right (muted) */
+  /** Internal settings key — used for merge/dedup and Phase-1 narration, not shown in the UI */
   settingsName: string;
-  /** Applied value shown in the pill */
+  /** Internal applied value — used for merge conflict resolution, not shown in the UI */
   value: string;
-  /** Tooltip content for the (i) icon — shown on hover */
-  tooltip?: string;
 }
 
 export interface PaidFeature {
@@ -64,16 +60,14 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
     jtbdLabel: "Extra secure browsing",
     enabled: [
       {
-        outcome: "Block local network access for stricter isolation",
-        settingsName: "LAN setting",
-        value: "Blocked",
-        tooltip: "Stops other devices on your local network from reaching your device.",
+        outcome: "If your connection drops you're still protected by kill switch",
+        settingsName: "Kill Switch",
+        value: "On",
       },
       {
-        outcome: "Block unsolicited incoming connections",
-        settingsName: "NAT type",
-        value: "Strict",
-        tooltip: "Rejects unrequested incoming connections for a tighter security profile.",
+        outcome: "Blocked other devices on your local network from reaching your device",
+        settingsName: "LAN setting",
+        value: "Blocked",
       },
     ],
     paid: [
@@ -99,16 +93,14 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
     jtbdLabel: "Gaming",
     enabled: [
       {
-        outcome: "Hide your real IP from other players, so it can't be used to attack you",
+        outcome: "Hide your real IP from other players",
         settingsName: "Hidden IP",
         value: "On",
-        tooltip: "Masks your real IP from other players so it can't be used to target you.",
       },
       {
-        outcome: "Play on Wi-Fi that blocks games - school, work, or dorm networks",
+        outcome: "Play on WiFi that blocks games",
         settingsName: "Smart Protocol",
         value: "Auto",
-        tooltip: "Automatically picks a protocol that gets through networks that block games.",
       },
     ],
     paid: [
@@ -119,9 +111,9 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
         tooltip: "Eases NAT restrictions for better matchmaking and fewer connection issues.",
       },
       {
-        outcome: "Reach games and lobbies in other regions, on servers in 148 countries",
-        featureName: "Server breadth",
-        asset: iconServerBreadth,
+        outcome: "Reach games and lobbies in other regions",
+        featureName: "148 countries",
+        asset: iconWorldwideCoverage,
         tooltip: "Connect to game servers and lobbies across 148 countries.",
       },
       PROFILES_UNLOCK_PAID,
@@ -134,30 +126,28 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
     jtbdLabel: "Bypassing restrictions",
     enabled: [
       {
-        outcome: "Automatically choose the protocol that works on your network",
-        settingsName: "Smart Protocol",
-        value: "Auto",
-        tooltip: "Automatically selects the connection protocol that works on your network.",
+        outcome: "Connected to virtual location",
+        settingsName: "Virtual location",
+        value: "Connected",
       },
       {
-        outcome: "Disguise VPN traffic so it gets through aggressive blockers",
+        outcome: "Enabled Stealth protocol to bypass censorship",
         settingsName: "Stealth protocol",
         value: "On",
-        tooltip: "Disguises VPN traffic as regular traffic to slip past aggressive blockers.",
       },
     ],
     paid: [
       {
-        outcome: "Automatically connect to the fastest non-local server",
-        featureName: "Fastest outside-country",
-        asset: iconAnticensorship,
-        tooltip: "Auto-connects to the fastest server outside your country to avoid local blocks.",
+        outcome: "Faster, less crowded servers",
+        featureName: "10Gbps",
+        asset: iconServers,
+        tooltip: "Connect through high-speed servers with less congestion.",
       },
       {
-        outcome: "Saved profile for your preferred bypass setup",
-        featureName: "Bypass profile",
-        asset: iconSecurity,
-        tooltip: "Save your preferred bypass setup for one-tap reconnection.",
+        outcome: "Unlock all 148 countries",
+        featureName: "Plus servers",
+        asset: iconWorldwideCoverage,
+        tooltip: "Connect through servers across 148 countries to reach blocked content.",
       },
       PROFILES_UNLOCK_PAID,
     ],
@@ -169,30 +159,28 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
     jtbdLabel: "Private browsing",
     enabled: [
       {
-        outcome: "Block local Wi-Fi devices for safer public networks",
-        settingsName: "LAN setting",
-        value: "Off",
-        tooltip: "Disables local network access so other devices on public Wi-Fi can't reach you.",
+        outcome: "An encrypted connection makes it harder to track you",
+        settingsName: "Encrypted connection",
+        value: "On",
       },
       {
-        outcome: "Connect on networks that block other VPN protocols",
-        settingsName: "Stealth protocol",
-        value: "On",
-        tooltip: "Connects on restrictive networks that block standard VPN protocols.",
+        outcome: "Block local WiFi devices for safer public networks",
+        settingsName: "LAN setting",
+        value: "Off",
       },
     ],
     paid: [
       {
-        outcome: "Saved profile for connecting back to your home country's IP",
-        featureName: "Home country profile",
-        asset: iconBusiness,
-        tooltip: "Save a profile to quickly connect back to your home country's IP.",
+        outcome: "Block ads, trackers, and malware",
+        featureName: "NetShield",
+        asset: iconNetShield,
+        tooltip: "Blocks ads, trackers, and malware at the network level.",
       },
       {
-        outcome: "Get warned before connecting to risky Wi-Fi",
-        featureName: "Network warning",
-        asset: iconNetworkWarning,
-        tooltip: "Alerts you before connecting to risky or unsecured Wi-Fi.",
+        outcome: "Server speeds up to 10 Gbps",
+        featureName: "Plus servers",
+        asset: iconVpnAccelerator,
+        tooltip: "Connect through high-speed Plus servers for faster browsing.",
       },
       PROFILES_UNLOCK_PAID,
     ],
@@ -201,33 +189,31 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
 
   streaming: {
     jtbdKey: "streaming",
-    jtbdLabel: "Streaming and content",
+    jtbdLabel: "Streaming",
     enabled: [
       {
-        outcome: "Watch privately on YouTube, Twitch, and whatever's available where you are",
-        settingsName: "Encrypted connection",
-        value: "On",
-        tooltip: "Encrypts your traffic so your activity stays private while you watch.",
+        outcome: "Watch privately from the fastest free country",
+        settingsName: "Default country",
+        value: "Fastest free",
       },
       {
-        outcome: "Watch on your phone, computer, or browser - one device at a time on Free",
+        outcome: "Protect one device at a time",
         settingsName: "Device support",
         value: "1 device",
-        tooltip: "The Free plan supports one device connected at a time.",
       },
     ],
     paid: [
       {
-        outcome: "Watch shows from other countries - US Netflix, UK Prime, and more",
+        outcome: "Unlock all 148 countries",
         featureName: "Streaming servers",
         asset: iconStreaming,
         tooltip: "Servers optimized for accessing streaming libraries in other countries.",
       },
       {
-        outcome: "Smoother 4K and live video",
+        outcome: "Boost connection speeds up to 400%",
         featureName: "VPN Accelerator",
         asset: iconVpnAccelerator,
-        tooltip: "Boosts connection speeds for smoother 4K and live video.",
+        tooltip: "Boosts connection speeds for smoother streaming and live video.",
       },
       PROFILES_UNLOCK_PAID,
     ],
@@ -239,16 +225,14 @@ export const JTBD_TUNING_RESULT: Record<JTBDKey, JTBDTuningResult> = {
     jtbdLabel: "Downloading",
     enabled: [
       {
-        outcome: "Download privately from direct links and other non-torrent sources",
+        outcome: "Download privately with an encrypted connection",
         settingsName: "Encrypted connection",
         value: "On",
-        tooltip: "Encrypts your traffic so downloads from direct links stay private.",
       },
       {
-        outcome: "Faster downloads with less strain on your computer",
-        settingsName: "WireGuard Kernel",
+        outcome: "Faster downloads with no throttling",
+        settingsName: "No throttling",
         value: "On",
-        tooltip: "Uses the kernel-level WireGuard module for faster, lighter downloads.",
       },
     ],
     paid: [
@@ -284,11 +268,14 @@ export const SETTINGS_RANK: Record<string, number> = {
   "Stealth protocol": 3,
   "Alternative Routing": 4,
   "Encrypted connection": 5,
-  "NAT type": 6,
-  "Hidden IP": 7,
-  "LAN setting": 8,
-  "WireGuard Kernel": 9,
-  "Device support": 10,
+  "Virtual location": 6,
+  "NAT type": 7,
+  "Hidden IP": 8,
+  "LAN setting": 9,
+  "Default country": 10,
+  "No throttling": 11,
+  "WireGuard Kernel": 12,
+  "Device support": 13,
 };
 
 /** Editorial priority for Multiple-mode's capped/ranked PAID (VPN Plus)
@@ -302,13 +289,11 @@ export const FEATURES_RANK: Record<string, number> = {
   "Secure Core": 2,
   "Streaming servers": 3,
   "VPN Accelerator": 4,
-  "Server breadth": 5,
+  "Plus servers": 5,
   "P2P servers": 6,
   "Port Forwarding": 7,
   "Moderate NAT": 8,
-  "Fastest outside-country": 9,
-  "Network warning": 10,
-  "Home country profile": 11,
-  "Bypass profile": 12,
-  Profiles: 13,
+  "10Gbps": 9,
+  "148 countries": 10,
+  Profiles: 11,
 };

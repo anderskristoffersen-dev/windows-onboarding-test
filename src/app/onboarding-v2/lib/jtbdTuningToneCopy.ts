@@ -46,8 +46,8 @@ export const JTBD_TONE_OUTCOMES: Record<ToneOfVoice, Record<JtbdId, JtbdToneOutc
   reassuring: {
     privacy: {
       enabled: [
-        "Devices on your local network can't reach you — you're isolated and safe.",
-        "Unwanted incoming connections are blocked automatically, so you don't have to worry.",
+        "If your connection drops, you're still protected — Kill Switch has your back.",
+        "Other devices on your local network can't reach your device.",
       ],
       paid: [
         "Ads, trackers, and malware are stopped before they ever reach you.",
@@ -59,55 +59,55 @@ export const JTBD_TONE_OUTCOMES: Record<ToneOfVoice, Record<JtbdId, JtbdToneOutc
     gaming: {
       enabled: [
         "Other players can't see your real IP — you're covered against being targeted.",
-        "You can play on Wi-Fi that usually blocks games — school, work, or dorm networks — without a hitch.",
+        "You can play on Wi-Fi that usually blocks games — without a hitch.",
       ],
       paid: [
         "Matchmaking is smoother, with fewer peer-connection problems to deal with.",
-        "You can reach games and lobbies in other regions, on servers across 148 countries.",
+        "You can reach games and lobbies in other regions across 148 countries.",
         profilesPaid,
       ],
       tip: "A VPN won't lower your ping below your normal connection — that's just how it works. With more locations on Plus, you can pick a server that keeps the difference small.",
     },
     bypass: {
       enabled: [
-        "The right protocol for your network is chosen automatically — one less thing to think about.",
-        "Your VPN traffic is disguised so it gets through even aggressive blockers.",
+        "You're connected through a virtual location — your real whereabouts stay hidden.",
+        "Stealth protocol is on, so your VPN traffic gets through censorship.",
       ],
       paid: [
-        "You're automatically connected to the fastest server outside your network.",
-        "Your preferred bypass setup is saved, ready whenever you need it.",
+        "You connect through faster, less crowded servers.",
+        "You can reach content from all 148 countries.",
         profilesPaid,
       ],
       tip: "If Smart Protocol doesn't catch a block, you can switch to Stealth protocol yourself, any time.",
     },
     travel: {
       enabled: [
+        "Your connection is encrypted, so it's harder for anyone to track you.",
         "Other devices on local Wi-Fi can't reach you — public networks feel safer.",
-        "You can still connect even on networks that block other VPN protocols.",
       ],
       paid: [
-        "A saved profile lets you connect back to your home country's IP whenever you like.",
-        "You'll be warned before connecting to risky Wi-Fi, so you can decide with confidence.",
+        "Ads, trackers, and malware are blocked before they reach you.",
+        "You get server speeds up to 10 Gbps for faster browsing.",
         profilesPaid,
       ],
       tip: "Proton VPN plays nicely with hotel, airport, and café captive portals — no extra steps needed.",
     },
     streaming: {
       enabled: [
-        "Your traffic is encrypted, so you can watch YouTube, Twitch, and whatever's available privately.",
-        "Watch on your phone, computer, or browser — one device at a time, comfortably, on Free.",
+        "You can watch privately from the fastest free country available to you.",
+        "You're protected on one device at a time — comfortably, on Free.",
       ],
       paid: [
-        "You can watch shows from other countries — US Netflix, UK Prime, and more.",
-        "4K and live video play smoother, with less buffering to worry about.",
+        "You can unlock all 148 countries for streaming from anywhere.",
+        "Connection speeds boost up to 400% for smoother playback.",
         profilesPaid,
       ],
       tip: "Just connect first, then open the app or site you want to watch — that's all it takes.",
     },
     downloading: {
       enabled: [
-        "Your downloads from direct links and other non-torrent sources stay private, automatically.",
-        "Downloads feel faster, with less strain on your computer.",
+        "Your downloads stay private with an encrypted connection.",
+        "Downloads run faster, with no throttling to slow you down.",
       ],
       paid: [
         "Torrenting and file-sharing run up to 10x faster.",
@@ -121,8 +121,8 @@ export const JTBD_TONE_OUTCOMES: Record<ToneOfVoice, Record<JtbdId, JtbdToneOutc
   empowering: {
     privacy: {
       enabled: [
-        "You control who reaches your device — local network access is locked down.",
-        "You decide what gets in — unsolicited connections are blocked.",
+        "You're still protected if your connection drops — Kill Switch keeps you covered.",
+        "You block other devices on your local network from reaching your device.",
       ],
       paid: [
         "You browse ad-, tracker-, and malware-free, automatically.",
@@ -134,55 +134,55 @@ export const JTBD_TONE_OUTCOMES: Record<ToneOfVoice, Record<JtbdId, JtbdToneOutc
     gaming: {
       enabled: [
         "Your real IP stays hidden from other players — nobody can use it against you.",
-        "You play through networks that block games — school, work, or dorm — on your terms.",
+        "You play through networks that block games — on your terms.",
       ],
       paid: [
         "You get better matchmaking and fewer peer-connection problems.",
-        "You reach games and lobbies in other regions, on servers in 148 countries.",
+        "You reach games and lobbies in other regions across 148 countries.",
         profilesPaid,
       ],
       tip: "A VPN won't lower your ping below your normal connection. With more locations on Plus, you choose a server that keeps the difference small.",
     },
     bypass: {
       enabled: [
-        "You always connect with the protocol that works on your network — chosen for you, automatically.",
-        "You get through aggressive blockers — your VPN traffic is disguised.",
+        "You're connected through a virtual location — your real location stays hidden.",
+        "You bypass censorship with Stealth protocol enabled.",
       ],
       paid: [
-        "You connect to the fastest non-local server, automatically.",
-        "You keep a saved profile for your preferred bypass setup, ready when you need it.",
+        "You connect through faster, less crowded servers.",
+        "You unlock all 148 countries to reach blocked content.",
         profilesPaid,
       ],
       tip: "Switch to Stealth protocol yourself if Smart Protocol doesn't catch the block — you're always in control.",
     },
     travel: {
       enabled: [
-        "You stay off-limits to other devices on local Wi-Fi — public networks, on your terms.",
-        "You connect even on networks that try to block other VPN protocols.",
+        "You browse with an encrypted connection that makes tracking harder.",
+        "You block local Wi-Fi devices from reaching you — public networks, on your terms.",
       ],
       paid: [
-        "You keep a saved profile to connect back to your home country's IP, anytime.",
-        "You get warned before connecting to risky Wi-Fi — you decide what to trust.",
+        "You block ads, trackers, and malware before they reach you.",
+        "You get server speeds up to 10 Gbps on Plus servers.",
         profilesPaid,
       ],
       tip: "Proton VPN works right through hotel, airport, and café captive portals — no workaround needed.",
     },
     streaming: {
       enabled: [
-        "You watch YouTube, Twitch, and whatever's available where you are — privately, on your terms.",
-        "You watch on your phone, computer, or browser — one device at a time on Free.",
+        "You watch privately from the fastest free country — on your terms.",
+        "You protect one device at a time on Free.",
       ],
       paid: [
-        "You watch shows from other countries — US Netflix, UK Prime, and more.",
-        "You get smoother 4K and live video, on demand.",
+        "You unlock all 148 countries for streaming from anywhere.",
+        "You boost connection speeds up to 400% with VPN Accelerator.",
         profilesPaid,
       ],
       tip: "Connect first, then open the app or site you want to watch — you're in control of the order.",
     },
     downloading: {
       enabled: [
-        "You download privately from direct links and other non-torrent sources, on your terms.",
-        "You get faster downloads with less strain on your computer.",
+        "You download privately with an encrypted connection, on your terms.",
+        "You get faster downloads with no throttling.",
       ],
       paid: [
         "You torrent and file-share up to 10x faster.",
@@ -196,8 +196,8 @@ export const JTBD_TONE_OUTCOMES: Record<ToneOfVoice, Record<JtbdId, JtbdToneOutc
   educational: {
     privacy: {
       enabled: [
-        "Blocking local network access stops other devices on your network from reaching you — a stricter isolation setting.",
-        "A strict NAT type rejects incoming connections you didn't request, tightening your security profile.",
+        "Kill Switch keeps you protected if your VPN connection drops unexpectedly.",
+        "Blocking LAN access stops other devices on your local network from reaching your device.",
       ],
       paid: [
         "NetShield filters ads, trackers, and malware at the network level, before they reach your device.",
@@ -209,55 +209,55 @@ export const JTBD_TONE_OUTCOMES: Record<ToneOfVoice, Record<JtbdId, JtbdToneOutc
     gaming: {
       enabled: [
         "Hidden IP masks your real address from other players, so it can't be used to target or attack you.",
-        "Smart Protocol automatically picks a protocol that gets through networks — school, work, dorm — that block games.",
+        "Smart Protocol automatically picks a protocol that gets through networks that block games.",
       ],
       paid: [
         "Moderate NAT eases NAT restrictions, improving matchmaking and reducing peer-connection issues.",
-        "Server breadth gives you game servers and lobbies across 148 countries to connect through.",
+        "148 countries gives you game servers and lobbies across the full server network.",
         profilesPaid,
       ],
       tip: "A VPN can't lower your ping below your normal connection — routing adds distance. With more locations on Plus, you can pick a server that keeps that difference small.",
     },
     bypass: {
       enabled: [
-        "Smart Protocol automatically selects the connection protocol that works on your specific network.",
-        "Stealth protocol disguises VPN traffic as regular traffic, so it slips past aggressive blockers.",
+        "A virtual location connection routes your traffic through a server in another country.",
+        "Stealth protocol disguises VPN traffic as regular traffic, so it slips past censorship.",
       ],
       paid: [
-        "Fastest outside-country auto-connects to the fastest server outside your country to avoid local blocks.",
-        "Bypass profile saves your preferred bypass setup for one-tap reconnection.",
+        "10Gbps servers offer faster speeds with less congestion than free-tier servers.",
+        "Plus servers unlock all 148 countries to reach content blocked in your region.",
         profilesPaid,
       ],
       tip: "Smart Protocol usually detects blocks automatically — if it doesn't, switching to Stealth protocol manually disguises your traffic further.",
     },
     travel: {
       enabled: [
+        "Encrypting your connection makes it harder for networks and trackers to monitor your activity.",
         "Turning off the LAN setting blocks local Wi-Fi devices from reaching you, for safer public networks.",
-        "Stealth protocol lets you connect on restrictive networks that block standard VPN protocols.",
       ],
       paid: [
-        "Home country profile saves a profile to quickly connect back to your home country's IP.",
-        "Network warning alerts you before connecting to risky or unsecured Wi-Fi.",
+        "NetShield blocks ads, trackers, and malware at the network level before they reach your device.",
+        "Plus servers support speeds up to 10 Gbps for faster browsing and downloads.",
         profilesPaid,
       ],
       tip: "Proton VPN is built to work with hotel, airport, and café captive portals, which normally require a login step before granting internet access.",
     },
     streaming: {
       enabled: [
-        "Encrypting your connection keeps your activity private while you watch YouTube, Twitch, or whatever's available where you are.",
-        "The Free plan supports one connected device at a time — your phone, computer, or browser.",
+        "The fastest free country gives you the best available server on the Free plan for private streaming.",
+        "The Free plan supports one connected device at a time.",
       ],
       paid: [
-        "Streaming servers are optimized for accessing libraries like US Netflix and UK Prime from other countries.",
-        "VPN Accelerator boosts connection speeds for smoother 4K and live video.",
+        "Streaming servers unlock all 148 countries for accessing libraries from other regions.",
+        "VPN Accelerator boosts connection speeds up to 400% for smoother streaming.",
         profilesPaid,
       ],
       tip: "Streaming sites check your location when a page loads — connect first, then open the app or site, so it sees the right location from the start.",
     },
     downloading: {
       enabled: [
-        "Encrypting your connection keeps downloads from direct links and other non-torrent sources private.",
-        "WireGuard Kernel runs at the kernel level for faster, lighter downloads with less strain on your computer.",
+        "Encrypting your connection keeps your downloads private from your ISP and network.",
+        "Removing throttling lets downloads run at full speed without artificial caps.",
       ],
       paid: [
         "Port Forwarding opens ports for faster torrenting and file-sharing — up to 10x.",
