@@ -10,9 +10,12 @@ import { TUNING_COPY, type ToneOfVoice } from "../lib/toneOfVoice";
  * `TUNING_COPY` (`lib/toneOfVoice.tsx`) instead — see the tone-aware
  * wrappers below, which delegate there. */
 export const TUNED_RESULT_COPY = {
-  plusHeader: "Upgrade your privacy with VPN Plus",
+  plusHeader: "Get more with VPN Plus",
   getVpnPlus: "Get VPN Plus",
-  continueWithFree: "Continue with free",
+  continueWithFree: "Continue with Free",
+  startUsingVpnPlus: "Start using VPN Plus",
+  /** JTBD loading phase — shown after single-select pick, before summary. */
+  settingUpTitle: "Setting up the app\u2026",
   /** Legacy layouts (e.g. ProfilesResult) — not used in the current flow. */
   continue: "Continue",
   /** Split by Status column headers. */
@@ -36,6 +39,11 @@ export const PROFILES_INTRO_TEXT = "One-click profiles for your interest";
  * lookup table needed. */
 export function jtbdWord(jtbdLabel: string): string {
   return jtbdLabel.toLowerCase();
+}
+
+/** Summary screen headline — Figma node 22737:28243. */
+export function titleSetUpFor(jtbdLabel: string): string {
+  return `Set up for ${jtbdWord(jtbdLabel)}`;
 }
 
 /** Header intro subtext, Phase 1/3 ("during") — tone-varying, delegates to

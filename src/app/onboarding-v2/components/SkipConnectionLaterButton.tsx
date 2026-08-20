@@ -8,18 +8,20 @@ interface SkipConnectionLaterButtonProps {
   className?: string;
   /** Entrance delay in ms — defaults to just after the primary CTA. */
   delayMs?: number;
+  ariaLabel?: string;
 }
 
 export default function SkipConnectionLaterButton({
   onClick,
   className = "",
   delayMs = ENTRANCE_TIMING.totalSequence + 200,
+  ariaLabel = "Skip to job selection",
 }: SkipConnectionLaterButtonProps) {
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      aria-label="Skip to job selection"
+      aria-label={ariaLabel}
       className={`flex items-center gap-[6px] rounded-[4px] px-[8px] py-[6px] font-['Segoe_UI_Variable',sans-serif] text-[14px] font-semibold leading-[20px] text-[rgba(255,255,255,0.6)] outline-none transition-colors duration-150 hover:bg-[rgba(255,255,255,0.06)] hover:text-white focus-visible:ring-1 focus-visible:ring-white/30 ${className}`}
       style={{ fontVariationSettings: "'opsz' 10.5", fontFeatureSettings: "'fina', 'init'" }}
       initial={{ opacity: 0, y: 8 }}

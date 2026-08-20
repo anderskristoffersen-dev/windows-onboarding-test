@@ -4,8 +4,8 @@ import Spinner from "./Spinner";
 export interface LoaderScreenProps {
   /** Main headline */
   title: string;
-  /** First subtext line (muted) */
-  subtitleLine1: string;
+  /** First subtext line (muted) — omit for title + spinner only */
+  subtitleLine1?: string;
   /** Second subtext line (full white) — omit for single-line subtitle */
   subtitleLine2?: string;
   /** How long to hold before calling onComplete (ms) */
@@ -30,18 +30,20 @@ export default function LoaderScreen({ title, subtitleLine1, subtitleLine2, dura
           >
             {title}
           </h1>
-          <p
-            className="font-['Segoe_UI_Variable',sans-serif] text-[16px] leading-[20px] text-[rgba(255,255,255,0.7)]"
-            style={{ fontFeatureSettings: '"fina" 1, "init" 1' }}
-          >
-            {subtitleLine1}
-            {subtitleLine2 && (
-              <>
-                <br />
-                <span className="text-white">{subtitleLine2}</span>
-              </>
-            )}
-          </p>
+          {subtitleLine1 && (
+            <p
+              className="font-['Segoe_UI_Variable',sans-serif] text-[16px] leading-[20px] text-[rgba(255,255,255,0.7)]"
+              style={{ fontFeatureSettings: '"fina" 1, "init" 1' }}
+            >
+              {subtitleLine1}
+              {subtitleLine2 && (
+                <>
+                  <br />
+                  <span className="text-white">{subtitleLine2}</span>
+                </>
+              )}
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -26,20 +26,20 @@ export const JTBD_OPTIONS: JtbdOption[] = [
   { id: "downloading", label: "Downloading" },
 ];
 
-/** Picker copy for the single-select list layout — Figma node 22643:10217. */
+/** Picker copy for the single-select list layout — Figma node 22691:266221. */
 export const SINGLE_SELECT_PICKER_COPY = {
   title: "What brings you here?",
   subtitle: "Choose what you want to use VPN for, and we'll get you set up.",
 } as const;
 
-/** Six JTBD cards for the single-select picker (Figma node 22643:10217). */
+/** Six JTBD cards for the single-select picker (Figma node 22691:266221). */
 export const SINGLE_SELECT_JTBD_OPTIONS: JtbdOption[] = [
   { id: "travel", label: "Private browsing" },
-  { id: "privacy", label: "Extra secure browsing" },
-  { id: "streaming", label: "Streaming" },
+  { id: "privacy", label: "Max security" },
   { id: "bypass", label: "Bypass restrictions" },
-  { id: "downloading", label: "Downloading" },
+  { id: "streaming", label: "Streaming" },
   { id: "gaming", label: "Gaming" },
+  { id: "downloading", label: "Downloading" },
 ];
 
 /** Copy for the multi-select priority step — shown when 2+ JTBDs were picked. */

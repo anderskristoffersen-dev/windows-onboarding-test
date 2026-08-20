@@ -7,6 +7,7 @@ import { ENTRANCE_TIMING, sec } from "../../lib/entranceTiming";
 import { CONNECTION_COPY, type ToneOfVoice } from "../../lib/toneOfVoice";
 import type { ConnectionPhase } from "../types";
 import type { GeoInfo } from "../../lib/useIpDetection";
+import SkipConnectionLaterButton from "../../components/SkipConnectionLaterButton";
 import ChipOrbit from "./ChipOrbit";
 import ChipsProtectedScene from "./ChipsProtectedScene";
 import { EXPOSURE_CHIPS } from "./chipData";
@@ -19,6 +20,7 @@ interface ChipsProps {
   isLive: boolean;
   onProtect: () => void;
   onContinue: () => void;
+  onSkip?: () => void;
   tone?: ToneOfVoice;
   onPinOffsetChange?: (offsetY: number) => void;
 }
@@ -31,6 +33,7 @@ export default function Chips({
   isLive,
   onProtect,
   onContinue,
+  onSkip,
   tone = "straightforward",
   onPinOffsetChange,
 }: ChipsProps) {
@@ -145,31 +148,36 @@ export default function Chips({
           )}
         </AnimatePresence>
 
-        {/* CTA — rounded pill with arrow */}
-        <div className="flex h-[44px] items-center">
-          <AnimatePresence mode="wait">
-            {isUnprotected && (
-              <motion.button
-                key="cta-protect"
-                onClick={onProtect}
-                disabled={!isLive}
-                className="ob2-cta-glow flex items-center gap-[10px] whitespace-nowrap rounded-full bg-[#6d4aff] py-[9px] pl-[16px] pr-[14px] font-['Segoe_UI_Variable',sans-serif] text-[14px] font-semibold leading-[20px] text-white transition-[background-color] duration-300 hover:bg-[#7c5cff] active:scale-[0.97] disabled:cursor-default disabled:opacity-50"
-                style={{ fontVariationSettings: "'opsz' 12", fontFeatureSettings: '"fina" 1, "init" 1' }}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.95, transition: { duration: 0.3 } }}
-                transition={{
-                  delay: sec(ENTRANCE_TIMING.ctaAppear),
-                  type: "tween",
-                  duration: 0.5,
-                  ease: "easeOut",
-                }}
-              >
-                {copy.ctaProtect}
-                <ChevronRight size={16} strokeWidth={2.25} aria-hidden="true" />
-              </motion.button>
-            )}
-          </AnimatePresence>
+        {/* CTA + skip — skip sits centred below the primary button */}
+        <div className="flex flex-col items-center gap-[12px]">
+          <div className="flex h-[44px] items-center">
+            <AnimatePresence mode="wait">
+              {isUnprotected && (
+                <motion.button
+                  key="cta-protect"
+                  onClick={onProtect}
+                  disabled={!isLive}
+                  className="ob2-cta-glow flex items-center gap-[10px] whitespace-nowrap rounded-full bg-[#6d4aff] py-[9px] pl-[16px] pr-[14px] font-['Segoe_UI_Variable',sans-serif] text-[14px] font-semibold leading-[20px] text-white transition-[background-color] duration-300 hover:bg-[#7c5cff] active:scale-[0.97] disabled:cursor-default disabled:opacity-50"
+                  style={{ fontVariationSettings: "'opsz' 12", fontFeatureSettings: '"fina" 1, "init" 1' }}
+                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.95, transition: { duration: 0.3 } }}
+                  transition={{
+                    delay: sec(ENTRANCE_TIMING.ctaAppear),
+                    type: "tween",
+                    duration: 0.5,
+                    ease: "easeOut",
+                  }}
+                >
+                  {copy.ctaProtect}
+                  <ChevronRight size={16} strokeWidth={2.25} aria-hidden="true" />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+          {isUnprotected && onSkip && (
+            <SkipConnectionLaterButton onClick={onSkip} />
+          )}
         </div>
       </div>
     </Tooltip.Provider>

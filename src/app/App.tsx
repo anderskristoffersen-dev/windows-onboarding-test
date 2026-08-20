@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ISPRegulationsPanel } from "./components/ISPRegulationsPanel";
 import { WorldMap } from "./components/WorldMap";
-import OnboardingV2, { ONBOARDING_STAGES, STAGE_ORDER, type OnboardingStage, type Stage2Variant } from "./onboarding-v2/OnboardingV2";
+import OnboardingV2 from "./onboarding-v2/OnboardingV2";
 import type { JtbdId } from "./onboarding-v2/lib/jtbdData";
 import SignInScreen from "./components/SignInScreen";
 import { ThemeProvider, useTheme } from "./ThemeContext";
@@ -24,50 +24,18 @@ const NL_ZOOM = 4;
 
 const WELCOME_BANNER_SHOWN_KEY = "welcomeBannerShown";
 
-const STAGE2_VARIANT_OPTIONS: { value: Stage2Variant; label: string }[] = [
-  { value: "multi-select", label: "Multi-select" },
-  { value: "single-select", label: "Single select" },
-];
-
-/** Prototype controls for Stage 2 — variant picker shown during onboarding. */
-function Stage2PrototypeControls({
-  stage,
-  stage2Variant,
-  onStage2VariantChange,
-}: {
-  stage: OnboardingStage;
-  stage2Variant: Stage2Variant;
-  onStage2VariantChange: (v: Stage2Variant) => void;
-}) {
-  const stageNumber = STAGE_ORDER.indexOf(stage) + 1;
-  const stageName = ONBOARDING_STAGES[stage].name;
+/** Prototype controls — stage indicator shown during onboarding. */
+function StagePrototypeControls({ label }: { label: string }) {
   const textClass = "font-mono text-[12px] leading-[16px]";
-  const selectClass = `rounded-[4px] border border-[rgba(255,255,255,0.2)] bg-[rgba(255,255,255,0.06)] px-[6px] py-[2px] text-white ${textClass}`;
-  const optionClass = `bg-[#16141c] text-white ${textClass}`;
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-[3000] flex w-full items-center justify-center gap-[16px] border-t border-[rgba(255,255,255,0.15)] bg-[rgba(20,18,26,0.92)] px-[16px] py-[8px] text-[rgba(255,255,255,0.75)] shadow-[0px_-8px_24px_rgba(0,0,0,0.35)] backdrop-blur ${textClass}`}
+      className={`fixed bottom-0 left-0 right-0 z-[3000] flex w-full items-center justify-center border-t border-[rgba(255,255,255,0.15)] bg-[rgba(20,18,26,0.92)] px-[16px] py-[8px] text-[rgba(255,255,255,0.75)] shadow-[0px_-8px_24px_rgba(0,0,0,0.35)] backdrop-blur ${textClass}`}
       style={{ pointerEvents: "auto" }}
     >
       <span className={textClass}>
-        Stage: <strong className={`text-white ${textClass}`}>{`${stageNumber} · ${stageName}`}</strong>
+        Stage: <strong className={`text-white ${textClass}`}>{label}</strong>
       </span>
-      <span className="h-[16px] w-px bg-[rgba(255,255,255,0.15)]" />
-      <label className={`flex items-center gap-[6px] ${textClass}`}>
-        Variant:
-        <select
-          value={stage2Variant}
-          onChange={(e) => onStage2VariantChange(e.target.value as Stage2Variant)}
-          className={selectClass}
-        >
-          {STAGE2_VARIANT_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value} className={optionClass}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </label>
     </div>
   );
 }
@@ -95,8 +63,7 @@ function AppInner() {
   const [sessionPlan, setSessionPlan] = useState<SessionPlan>("plus");
   const [countriesTabFocusKey, setCountriesTabFocusKey] = useState(0);
   const [showWelcomeBanner, setShowWelcomeBanner] = useState(false);
-  const [stage2Variant, setStage2Variant] = useState<Stage2Variant>("multi-select");
-  const [currentStage, setCurrentStage] = useState<OnboardingStage>("connection");
+  const [prototypeStageLabel, setPrototypeStageLabel] = useState("1 · Establishing VPN connection");
   const [netShieldEnabled] = useState(true);
 
   useEffect(() => () => {
@@ -260,7 +227,7 @@ function AppInner() {
     const startOnboarding = () => {
       localStorage.removeItem(WELCOME_BANNER_SHOWN_KEY);
       setShowWelcomeBanner(false);
-      setCurrentStage("connection");
+      setPrototypeStageLabel("1 · Establishing VPN connection");
       setAppState("onboarding");
     };
     return <SignInScreen onSignIn={startOnboarding} onClose={handleCloseOnboarding} />;
@@ -271,12 +238,8 @@ function AppInner() {
       className="relative w-screen h-screen"
       data-theme={effectiveTheme}
     >
-      {(appState === "onboarding" || appState === "transitioning") && currentStage === "tuning" && (
-        <Stage2PrototypeControls
-          stage={currentStage}
-          stage2Variant={stage2Variant}
-          onStage2VariantChange={setStage2Variant}
-        />
+      {(appState === "onboarding" || appState === "transitioning") && (
+        <StagePrototypeControls label={prototypeStageLabel} />
       )}
 
       {appState !== "onboarding" && (
@@ -296,8 +259,7 @@ function AppInner() {
             <OnboardingV2
               onExit={handleEnterApp}
               onClose={handleCloseOnboarding}
-              stage2Variant={stage2Variant}
-              onStageChange={setCurrentStage}
+              onPrototypeStageLabel={setPrototypeStageLabel}
             />
           </motion.div>
         )}

@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
+import SkipConnectionLaterButton from "./components/SkipConnectionLaterButton";
 import {
   SINGLE_SELECT_JTBD_OPTIONS,
   SINGLE_SELECT_PICKER_COPY,
@@ -17,15 +18,15 @@ interface JtbdSingleSelectPanelProps {
   onSkip?: () => void;
   /** When set, shows a top-left Back control (e.g. priority-pick → multi-select). */
   onBack?: () => void;
-  /** When false, hides the top-right skip control (e.g. priority-pick step). */
+  /** When false, hides the skip control below the options. */
   showSkip?: boolean;
 }
 
 const EASE = [0.25, 0.46, 0.45, 0.94] as const;
 
-/** Single-select JTBD list — Figma node 22643:10217. Two-column list of
+/** Single-select JTBD list — Figma node 22691:266221. Vertically stacked
  * horizontal cards (icon + label + chevron); tapping a card selects that JTBD
- * and advances immediately (no separate Continue step). */
+ * and advances immediately. */
 export default function JtbdSingleSelectPanel({
   options = SINGLE_SELECT_JTBD_OPTIONS,
   title = SINGLE_SELECT_PICKER_COPY.title,
@@ -57,20 +58,7 @@ export default function JtbdSingleSelectPanel({
         </button>
       )}
 
-      {showSkip && onSkip && (
-        <button
-          type="button"
-          onClick={onSkip}
-          aria-label={JTBD_GO_TO_APP_LABEL}
-          className="absolute right-[24px] top-[48px] z-30 flex items-center gap-[8px] rounded-[4px] p-[8px] font-['Segoe_UI_Variable',sans-serif] text-[16px] font-semibold leading-[20px] text-[rgba(255,255,255,0.7)] outline-none transition-colors duration-150 hover:bg-[rgba(255,255,255,0.06)] hover:text-white focus-visible:ring-1 focus-visible:ring-white/30"
-          style={{ fontFeatureSettings: "'fina' 1, 'init' 1" }}
-        >
-          Skip
-          <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
-        </button>
-      )}
-
-      <div className="w-full max-w-[600px] text-center">
+      <div className="flex w-full max-w-[600px] flex-col gap-[8px] text-center">
         <h1
           className="font-['Segoe_UI_Variable',sans-serif] text-[28px] font-semibold leading-[36px] text-white"
           style={{ fontVariationSettings: "'opsz' 24" }}
@@ -78,42 +66,52 @@ export default function JtbdSingleSelectPanel({
           {title}
         </h1>
         <p
-          className="mt-[8px] font-['Segoe_UI_Variable',sans-serif] text-[18px] leading-[24px] text-[rgba(255,255,255,0.7)]"
+          className="font-['Segoe_UI_Variable',sans-serif] text-[18px] leading-[24px] text-[rgba(255,255,255,0.7)]"
           style={{ fontFeatureSettings: "'fina' 1, 'init' 1" }}
         >
           {subtitle}
         </p>
       </div>
 
-      <div className="grid w-full max-w-[531px] grid-cols-2 gap-[8px]">
-        {options.map((opt) => (
-          <button
-            key={opt.id}
-            type="button"
-            onClick={() => onSelect(opt.id)}
-            className="group flex items-center gap-[16px] rounded-[16px] bg-[rgba(255,255,255,0.05)] px-[24px] py-[16px] text-left outline-none transition-colors duration-150 hover:bg-[rgba(255,255,255,0.09)] focus-visible:ring-1 focus-visible:ring-white/30"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-[24px]">
-              <img
-                src={JTBD_ICONS[opt.id]}
-                alt=""
-                className="h-[24px] w-[36px] object-contain mix-blend-luminosity grayscale transition-[filter] duration-150 group-hover:grayscale-0"
+      <div className="flex w-full max-w-[400px] flex-col items-center gap-[12px]">
+        <div className="flex w-full flex-col gap-[8px]">
+          {options.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => onSelect(opt.id)}
+              className="group flex h-[56px] w-full items-center gap-[16px] rounded-[16px] bg-[rgba(255,255,255,0.05)] px-[24px] py-[16px] text-left outline-none transition-colors duration-150 hover:bg-[rgba(255,255,255,0.09)] focus-visible:ring-1 focus-visible:ring-white/30"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-[16px]">
+                <img
+                  src={JTBD_ICONS[opt.id]}
+                  alt=""
+                  className="h-[20px] w-[30px] shrink-0 object-contain mix-blend-luminosity grayscale transition-[filter] duration-150 group-hover:grayscale-0"
+                />
+                <span
+                  className="font-['Segoe_UI_Variable',sans-serif] text-[16px] font-semibold leading-[20px] text-white"
+                  style={{ fontFeatureSettings: "'fina' 1, 'init' 1" }}
+                >
+                  {opt.label}
+                </span>
+              </div>
+              <ChevronRight
+                size={16}
+                strokeWidth={1.5}
+                className="shrink-0 text-white"
+                aria-hidden="true"
               />
-              <span
-                className="font-['Segoe_UI_Variable',sans-serif] text-[16px] font-semibold leading-[20px] text-white"
-                style={{ fontFeatureSettings: "'fina' 1, 'init' 1" }}
-              >
-                {opt.label}
-              </span>
-            </div>
-            <ChevronRight
-              size={20}
-              strokeWidth={1.5}
-              className="shrink-0 text-white"
-              aria-hidden="true"
-            />
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
+
+        {showSkip && onSkip && (
+          <SkipConnectionLaterButton
+            onClick={onSkip}
+            ariaLabel={JTBD_GO_TO_APP_LABEL}
+            delayMs={400}
+          />
+        )}
       </div>
     </motion.div>
   );

@@ -2,30 +2,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import OnboardingMapV2 from "./OnboardingMapV2";
 import WindowChrome from "./components/WindowChrome";
-import JtbdGridPanel from "./JtbdGridPanel";
 import JtbdSingleSelectPanel from "./JtbdSingleSelectPanel";
-import TunedResult from "./tuned-result/TunedResult";
+import SummaryScreen from "./tuned-result/SummaryScreen";
 import SimulatedWebCheckout from "./components/checkout/SimulatedWebCheckout";
 import LoaderScreen from "./components/LoaderScreen";
-import PlusWelcomeState from "./components/PlusWelcomeState";
-import SkipConnectionLaterButton from "./components/SkipConnectionLaterButton";
 import Chips from "./versions/chips/Chips";
 import { useIpDetection } from "./lib/useIpDetection";
 import { VPN_SERVER } from "./lib/server";
 import type { JtbdId } from "./lib/jtbdData";
-import { MULTI_SELECT_PRIORITY_COPY, singleSelectOptionsFor } from "./lib/jtbdData";
 import type { PinStatus } from "./lib/mapKit";
+import { TUNED_RESULT_COPY } from "./tuned-result/copy";
 import windowsWallpaperUrl from "../assets/windows-wallpaper.png";
 
-// No separate "tuning" (loader) phase — the consolidated result step
-// (`TunedResult`) opens with its own centered intro and IS the
-// perceived-progress surface; the picker advances straight to `tuned`.
 type Phase =
   | "unprotected"
   | "connecting"
   | "protected"
   | "jtbd"
-  | "jtbd-priority"
+  | "jtbd-loading"
   | "tuned"
   | "web-checkout"
   | "checkout"
@@ -38,9 +32,9 @@ export type OnboardingStage = "connection" | "tuning" | "upgrade" | "personaliza
 
 export const ONBOARDING_STAGES: Record<OnboardingStage, { name: string; phases: Phase[] }> = {
   connection: { name: "Establishing VPN connection", phases: ["unprotected", "connecting", "protected"] },
-  tuning: { name: "Personalized JTBD tuning", phases: ["jtbd", "jtbd-priority", "tuned"] },
+  tuning: { name: "Personalized JTBD tuning", phases: ["jtbd", "jtbd-loading", "tuned"] },
   upgrade: { name: "Upgrade to Plus", phases: ["web-checkout", "checkout", "plus-welcome"] },
-  personalization: { name: "Final personalization", phases: [] }, // main-app entrance after onboarding exit
+  personalization: { name: "Final personalization", phases: [] },
 };
 
 const PHASE_STAGE: Record<Phase, Exclude<OnboardingStage, "personalization">> = {
@@ -48,88 +42,54 @@ const PHASE_STAGE: Record<Phase, Exclude<OnboardingStage, "personalization">> = 
   connecting: "connection",
   protected: "connection",
   jtbd: "tuning",
-  "jtbd-priority": "tuning",
+  "jtbd-loading": "tuning",
   tuned: "tuning",
   "web-checkout": "upgrade",
   checkout: "upgrade",
   "plus-welcome": "upgrade",
 };
 
+/** Display label for the prototype stage bar (`App.tsx`). Stage 2 is split
+ * into substates so reviewers can tell picker vs summary/loading apart. */
+export function prototypeStageLabel(phase: Phase): string {
+  if (phase === "jtbd") return "2a · Choose JTBD";
+  if (phase === "jtbd-loading" || phase === "tuned") return "2b · JTBD Summary";
+  if (phase === "plus-welcome") return "3 · JTBD Summary";
+  const stage = PHASE_STAGE[phase];
+  const num = STAGE_ORDER.indexOf(stage) + 1;
+  return `${num} · ${ONBOARDING_STAGES[stage].name}`;
+}
+
 /** Display order for stage numbering (FlowOverview). */
 export const STAGE_ORDER: OnboardingStage[] = ["connection", "tuning", "upgrade", "personalization"];
 
-const CONNECT_MS = 3200; // simulated VPN connect (>= 2.5s minimum)
-
-/** Stage 2 JTBD picker + tuned-result flow. */
-export type Stage2Variant = "multi-select" | "single-select";
+const CONNECT_MS = 3200;
+const JTBD_LOADING_MS = 3000;
 
 /** Tuned-result layout — only "Richer list" is kept in the product flow. */
 export type ResultLayout = "compact-list";
 
 interface OnboardingV2Props {
-  /** Fired once onboarding completes normally (Continue free / Start using
-   * VPN Plus) — receives the ordered list of JTBDs the user actually ended
-   * up with (Single mode: the one pick, as a 1-item array; Multiple mode:
-   * the full ordered selection), so the main app can default to the
-   * Profiles tab and generate profile items for them. Empty/omitted when
-   * onboarding is abandoned via Skip (no real intent was ever committed).
-   * The second argument is the session plan: `"free"` for Continue free and
-   * all Skip exits; `"plus"` only after in-session checkout → Plus Welcome.
-   * The third argument can set `vpnConnected: false` (e.g. JTBD **Go to app
-   * directly**) to land in the main app without an active VPN session. */
   onExit?: (
     selectedJtbds?: JtbdId[],
     plan?: import("../lib/sessionPlan").SessionPlan,
     options?: import("../lib/sessionPlan").OnboardingExitOptions,
   ) => void;
-  /** Fired by the window chrome's "X" close control — returns to the Sign In screen. */
   onClose?: () => void;
-  /** Stage 2 flow — multi-select (expandable picker) or single-select (Figma list). */
-  stage2Variant?: Stage2Variant;
-  /** Fired whenever the active stage changes. */
   onStageChange?: (stage: OnboardingStage) => void;
+  /** Fired whenever the prototype stage bar label should update. */
+  onPrototypeStageLabel?: (label: string) => void;
 }
 
-export default function OnboardingV2({
-  onExit,
-  onClose,
-  stage2Variant = "multi-select",
-  onStageChange,
-}: OnboardingV2Props) {
+export default function OnboardingV2({ onExit, onClose, onStageChange, onPrototypeStageLabel }: OnboardingV2Props) {
   const { geo, isLive } = useIpDetection();
   const [phase, setPhase] = useState<Phase>("unprotected");
   const [scrambleActive, setScrambleActive] = useState(false);
   const [selectedJtbd, setSelectedJtbd] = useState<JtbdId | null>(null);
-  // Multiple mode only — ordered selection (first-selected first). Single
-  // mode never reads or writes this; toggling a JTBD in/out preserves every
-  // other pick's relative order, which is what drives the merge engine's
-  // "first-selected wins" rules.
-  const [selectedJtbds, setSelectedJtbds] = useState<JtbdId[]>([]);
-  /** Multi-select only — the JTBD the user chose to tune for right now
-   * (set on the priority step when 2+ were picked, or immediately when only 1). */
-  const [primaryJtbd, setPrimaryJtbd] = useState<JtbdId | null>(null);
-  const toggleSelectedJtbd = useCallback((id: JtbdId) => {
-    setSelectedJtbds((prev) => (prev.includes(id) ? prev.filter((j) => j !== id) : [...prev, id]));
-  }, []);
-
-  const isMultiSelect = stage2Variant === "multi-select";
-  const effectiveJtbdKey: JtbdId | null = isMultiSelect ? primaryJtbd : selectedJtbd;
-  const effectiveSelectedJtbds: JtbdId[] = isMultiSelect
-    ? selectedJtbds
-    : selectedJtbd
-      ? [selectedJtbd]
-      : [];
-  // True once "Skip to job selection" is used: the user never actually
-  // connects, so the persistent map must keep reading as unprotected (red,
-  // real location) instead of the usual protected/teal it shows once the
-  // tuning stage is reached the normal way.
+  /** Bumps each time the summary screen is entered so cascade replays. */
+  const [summaryGeneration, setSummaryGeneration] = useState(0);
   const [skippedConnection, setSkippedConnection] = useState(false);
-  // Hybrid measures the gap between its subtext and its location chip and
-  // reports the offset needed to keep the map pin centered in it (see
-  // Hybrid.tsx). Unused by every other variant (stays 0).
   const [connectionPinOffsetY, setConnectionPinOffsetY] = useState(0);
-  /** Browser overlay visibility during web-checkout — checkout stays mounted
-   * while hidden so reopening does not reload the page. */
   const [checkoutBrowserOpen, setCheckoutBrowserOpen] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -137,7 +97,7 @@ export default function OnboardingV2({
 
   useEffect(() => {
     onStageChange?.(PHASE_STAGE[phase]);
-    // Only re-fire when the phase (and therefore stage) actually changes.
+    onPrototypeStageLabel?.(prototypeStageLabel(phase));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
@@ -154,14 +114,11 @@ export default function OnboardingV2({
 
   const handleContinue = useCallback(() => setPhase("jtbd"), []);
 
-  // Prototype utility: bypass stage 1 entirely and land on JTBD selection.
-  // Since no VPN connection was actually made, the map stays unprotected.
   const handleSkipConnection = useCallback(() => {
     setSkippedConnection(true);
     setPhase("jtbd");
   }, []);
 
-  /** Main-app handoff — when stage 1 was skipped, never mark VPN connected. */
   const handleExit = useCallback((
     selectedJtbds: JtbdId[] = [],
     plan: import("../lib/sessionPlan").SessionPlan = "free",
@@ -173,47 +130,29 @@ export default function OnboardingV2({
     });
   }, [onExit, skippedConnection]);
 
-  // ── Map focus per phase ─────────────────────────────────────────────────────
+  const handleJtbdSelect = useCallback((id: JtbdId) => {
+    setSelectedJtbd(id);
+    setPhase("jtbd-loading");
+  }, []);
+
+  const handleLoadingComplete = useCallback(() => {
+    setSummaryGeneration((n) => n + 1);
+    setPhase("tuned");
+  }, []);
+
+  const handleTunedBack = useCallback(() => setPhase("jtbd"), []);
+
   const stage = PHASE_STAGE[phase];
-  // `skippedConnection` overrides the usual "protected once you reach tuning/
-  // upgrade" assumption — there was no connect, so the map keeps showing the
-  // user's real (unprotected) location and pin color for the rest of the flow.
   const isProtectedSide = !skippedConnection && (phase === "protected" || stage === "tuning" || stage === "upgrade");
   const mapStatus: PinStatus = skippedConnection ? "unprotected" : phase === "unprotected" ? "unprotected" : phase === "connecting" ? "connecting" : "protected";
   const mapLat = isProtectedSide ? VPN_SERVER.lat : geo.lat;
   const mapLng = isProtectedSide ? VPN_SERVER.lng : geo.lng;
-  const mapZoom = phase === "connecting" ? 3 : phase === "jtbd" || phase === "jtbd-priority" ? 4 : 5;
-
-  const handleMultiSelectContinue = useCallback(() => {
-    if (selectedJtbds.length === 0) return;
-    if (selectedJtbds.length > 1) {
-      setPhase("jtbd-priority");
-      return;
-    }
-    setPrimaryJtbd(selectedJtbds[0]!);
-    setPhase("tuned");
-  }, [selectedJtbds]);
-
-  const handlePrioritySelect = useCallback((id: JtbdId) => {
-    setPrimaryJtbd(id);
-    setSelectedJtbds((prev) => [id, ...prev.filter((j) => j !== id)]);
-    setPhase("tuned");
-  }, []);
-
-  const handleTunedBack = useCallback(() => {
-    if (isMultiSelect && selectedJtbds.length > 1) {
-      setPhase("jtbd-priority");
-      return;
-    }
-    setPhase("jtbd");
-  }, [isMultiSelect, selectedJtbds.length]);
+  const mapZoom = phase === "connecting" ? 3 : phase === "jtbd" || phase === "jtbd-loading" ? 4 : 5;
 
   const showOverlayContent = phase === "unprotected" || phase === "connecting" || phase === "protected";
+  const effectiveSelectedJtbds = selectedJtbd ? [selectedJtbd] : [];
 
   return (
-    // The "desktop" behind the onboarding window — same native Windows
-    // wallpaper as the main app's outer backdrop (`App.tsx`'s `vpn-app-outer`),
-    // instead of a flat dark color.
     <div className="flex h-screen w-screen items-center justify-center bg-cover bg-center p-[24px]" style={{ backgroundImage: `url(${windowsWallpaperUrl})` }}>
       <div
         className="relative overflow-hidden rounded-[8px] border border-[#4a4658] shadow-[0px_32px_64px_0px_rgba(0,0,0,0.37),0px_2px_32px_0px_rgba(0,0,0,0.37)]"
@@ -227,7 +166,6 @@ export default function OnboardingV2({
           .ob2-cta-glow { animation: btnGlow 3s ease-in-out infinite; }
         `}</style>
 
-        {/* Single persistent map across all phases */}
         <OnboardingMapV2
           lat={mapLat}
           lng={mapLng}
@@ -242,16 +180,6 @@ export default function OnboardingV2({
 
         <WindowChrome onClose={onClose} />
 
-        {/* Stage 1 skip — top-right, unprotected only (all connection variants). */}
-        {phase === "unprotected" && (
-          <SkipConnectionLaterButton
-            onClick={handleSkipConnection}
-            className="absolute right-[20px] top-[52px] z-[1010]"
-          />
-        )}
-
-        {/* ══════════════════ Stage 1: Establishing VPN connection ══════════════════ */}
-        {/* ── Centered overlay: header + info card + CTA (states 1–3) ── */}
         <AnimatePresence>
           {showOverlayContent && (
             <motion.div
@@ -267,6 +195,7 @@ export default function OnboardingV2({
                 isLive={isLive}
                 onProtect={handleProtect}
                 onContinue={handleContinue}
+                onSkip={handleSkipConnection}
                 tone="straightforward"
                 onPinOffsetChange={setConnectionPinOffsetY}
               />
@@ -274,8 +203,6 @@ export default function OnboardingV2({
           )}
         </AnimatePresence>
 
-        {/* ══════════════════ Stage 2: Personalized JTBD tuning ══════════════════ */}
-        {/* ── JTBD two-column workspace (state 4) ── */}
         <AnimatePresence>
           {phase === "jtbd" && (
             <motion.div
@@ -286,80 +213,40 @@ export default function OnboardingV2({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              {isMultiSelect ? (
-                <JtbdGridPanel
-                  selected={selectedJtbd}
-                  onSelect={setSelectedJtbd}
-                  onContinue={handleMultiSelectContinue}
-                  onSkip={() => handleExit([], "free", { vpnConnected: false })}
-                  tone="straightforward"
-                  selectionMode="multiple"
-                  selectedMultiple={selectedJtbds}
-                  onToggleMultiple={toggleSelectedJtbd}
-                  resultLayout="compact-list"
-                />
-              ) : (
-                <JtbdSingleSelectPanel
-                  onSelect={(id) => {
-                    setSelectedJtbd(id);
-                    setPrimaryJtbd(id);
-                    setPhase("tuned");
-                  }}
-                  onSkip={() => handleExit([], "free", { vpnConnected: false })}
-                />
-              )}
+              <JtbdSingleSelectPanel
+                onSelect={handleJtbdSelect}
+                onSkip={() => handleExit([], "free", { vpnConnected: false })}
+              />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ── Multi-select priority pick (2+ selections) ── */}
         <AnimatePresence>
-          {phase === "jtbd-priority" && selectedJtbds.length > 1 && (
+          {phase === "jtbd-loading" && (
             <motion.div
-              key="jtbd-priority"
+              key="jtbd-loading"
               className="absolute inset-0 z-[1000]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <JtbdSingleSelectPanel
-                options={singleSelectOptionsFor(selectedJtbds)}
-                title={MULTI_SELECT_PRIORITY_COPY.title}
-                subtitle={MULTI_SELECT_PRIORITY_COPY.subtitle}
-                showSkip={false}
-                onBack={() => setPhase("jtbd")}
-                onSelect={handlePrioritySelect}
+              <LoaderScreen
+                title={TUNED_RESULT_COPY.settingUpTitle}
+                durationMs={JTBD_LOADING_MS}
+                onComplete={handleLoadingComplete}
               />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ── Tuned result (states 5–6 collapsed into one) ── */}
-        {/* No separate loader — `TunedResult` opens with its own centered
-            intro and IS the perceived-progress surface (see
-            "Header intro/move/counter" in docs/features/onboarding-v2.md).
-            Keyed by `resultLayout` so switching the prototype's Layout
-            selector remounts it, replaying the full intro + materialization
-            in the newly chosen arrangement (confirmed prototype behavior). */}
         <AnimatePresence>
-          {(phase === "tuned" || phase === "web-checkout") && effectiveJtbdKey && (
-            <motion.div
-              key="tuned"
-              className="absolute inset-0 z-[1000]"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <TunedResult
-                key="compact-list"
-                jtbdKey={effectiveJtbdKey}
-                selectionMode="single"
-                selectedJtbds={selectedJtbds}
+          {(phase === "tuned" || phase === "web-checkout") && selectedJtbd && (
+            <div key="tuned" className="absolute inset-0 z-[1000]">
+              <SummaryScreen
+                key={`${selectedJtbd}-${summaryGeneration}`}
+                jtbdKey={selectedJtbd}
                 userPlan="free"
-                layout="compact-list"
-                tone="straightforward"
                 onGetVpnPlus={() => {
                   setPhase("web-checkout");
                   setCheckoutBrowserOpen(true);
@@ -367,14 +254,12 @@ export default function OnboardingV2({
                 onContinueFree={() => handleExit(effectiveSelectedJtbds, "free")}
                 onBack={handleTunedBack}
               />
-            </motion.div>
+            </div>
           )}
         </AnimatePresence>
 
-        {/* ══════════════════ Stage 3: Upgrade to Plus ══════════════════ */}
-        {/* ── Simulated web checkout (browser window over dimmed upsell art) ── */}
         <AnimatePresence>
-          {phase === "web-checkout" && effectiveJtbdKey && (
+          {phase === "web-checkout" && selectedJtbd && (
             <motion.div
               key="web-checkout"
               className={`absolute inset-0 z-[1010] ${checkoutBrowserOpen ? "" : "pointer-events-none"}`}
@@ -384,7 +269,7 @@ export default function OnboardingV2({
               transition={{ duration: 0.3 }}
             >
               <SimulatedWebCheckout
-                jtbdKey={effectiveJtbdKey}
+                jtbdKey={selectedJtbd}
                 billingCountry={geo.country}
                 open={checkoutBrowserOpen}
                 onReturnToApp={() => setPhase("checkout")}
@@ -394,9 +279,8 @@ export default function OnboardingV2({
           )}
         </AnimatePresence>
 
-        {/* ── Checkout loader (state 8) ── */}
         <AnimatePresence>
-          {phase === "checkout" && effectiveJtbdKey && (
+          {phase === "checkout" && selectedJtbd && (
             <motion.div
               key="checkout"
               className="absolute inset-0 z-[1000]"
@@ -409,15 +293,17 @@ export default function OnboardingV2({
                 title="Completing checkout..."
                 subtitleLine1="Confirming your payment. This takes a few seconds."
                 durationMs={3000}
-                onComplete={() => setPhase("plus-welcome")}
+                onComplete={() => {
+                  setSummaryGeneration((n) => n + 1);
+                  setPhase("plus-welcome");
+                }}
               />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ── VPN Plus welcome / transformation (state 9) ── */}
         <AnimatePresence>
-          {phase === "plus-welcome" && effectiveJtbdKey && (
+          {phase === "plus-welcome" && selectedJtbd && (
             <motion.div
               key="plus-welcome"
               className="absolute inset-0 z-[1000]"
@@ -426,14 +312,11 @@ export default function OnboardingV2({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <PlusWelcomeState
-                key="compact-list"
-                jtbdKey={effectiveJtbdKey}
-                selectionMode={isMultiSelect ? "multiple" : "single"}
-                selectedJtbds={selectedJtbds}
-                layout="compact-list"
-                tone="straightforward"
-                onEnterApp={() => handleExit(effectiveSelectedJtbds, "plus")}
+              <SummaryScreen
+                key={`${selectedJtbd}-plus-${summaryGeneration}`}
+                jtbdKey={selectedJtbd}
+                userPlan="plus"
+                onStartUsingVpnPlus={() => handleExit(effectiveSelectedJtbds, "plus")}
               />
             </motion.div>
           )}
